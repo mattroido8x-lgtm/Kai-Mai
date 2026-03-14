@@ -1,0 +1,156 @@
+{
+  "entities": {
+    "User": {
+      "title": "User",
+      "description": "System user with specific roles and permissions.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string" },
+        "email": { "type": "string", "format": "email" },
+        "displayName": { "type": "string" },
+        "role": { "type": "string", "enum": ["admin", "guestHouseManager", "parkingManager", "gardenManager"] },
+        "photoURL": { "type": "string" }
+      },
+      "required": ["uid", "email", "role"]
+    },
+    "GuestHouseBed": {
+      "title": "Guest House Bed",
+      "description": "A specific bed in a guest house room.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "roomId": { "type": "string" },
+        "bedNumber": { "type": "string" },
+        "status": { "type": "string", "enum": ["available", "occupied", "maintenance"] },
+        "guestName": { "type": "string" },
+        "checkInDate": { "type": "string", "format": "date-time" },
+        "checkOutDate": { "type": "string", "format": "date-time" },
+        "price": { "type": "number" }
+      },
+      "required": ["id", "roomId", "bedNumber", "status"]
+    },
+    "GuestHouseRoom": {
+      "title": "Guest House Room",
+      "description": "A room containing multiple beds.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "roomNumber": { "type": "string" },
+        "floor": { "type": "number" },
+        "bedCount": { "type": "number" }
+      },
+      "required": ["id", "roomNumber", "floor", "bedCount"]
+    },
+    "ParkingSlot": {
+      "title": "Parking Slot",
+      "description": "A parking space in the indoor or outdoor lot.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "slotNumber": { "type": "string" },
+        "type": { "type": "string", "enum": ["indoor", "outdoor"] },
+        "status": { "type": "string", "enum": ["available", "occupied"] },
+        "price": { "type": "number" },
+        "tenantName": { "type": "string" },
+        "licensePlate": { "type": "string" },
+        "startDate": { "type": "string", "format": "date-time" },
+        "endDate": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "slotNumber", "type", "status", "price"]
+    },
+    "GardenZone": {
+      "title": "Garden Zone",
+      "description": "A specific area in the garden for rent.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "zoneName": { "type": "string" },
+        "area": { "type": "number" },
+        "price": { "type": "number" },
+        "tenantName": { "type": "string" },
+        "status": { "type": "string", "enum": ["available", "occupied"] },
+        "startDate": { "type": "string", "format": "date-time" },
+        "endDate": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "zoneName", "area", "price", "status"]
+    },
+    "Transaction": {
+      "title": "Transaction",
+      "description": "Financial record for income or expense.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "category": { "type": "string", "enum": ["guestHouse", "parking", "garden"] },
+        "type": { "type": "string", "enum": ["income", "expense"] },
+        "amount": { "type": "number" },
+        "date": { "type": "string", "format": "date-time" },
+        "description": { "type": "string" },
+        "managerId": { "type": "string" },
+        "status": { "type": "string", "enum": ["paid", "pending"] }
+      },
+      "required": ["id", "category", "type", "amount", "date", "managerId", "status"]
+    },
+    "Message": {
+      "title": "Message",
+      "description": "Chat message between admin and managers.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "senderId": { "type": "string" },
+        "receiverId": { "type": "string" },
+        "content": { "type": "string" },
+        "timestamp": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "senderId", "receiverId", "content", "timestamp"]
+    },
+    "Notification": {
+      "title": "Notification",
+      "description": "System notification for users.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "userId": { "type": "string" },
+        "title": { "type": "string" },
+        "message": { "type": "string" },
+        "type": { "type": "string", "enum": ["payment", "checkIn", "checkOut", "chat"] },
+        "timestamp": { "type": "string", "format": "date-time" },
+        "read": { "type": "boolean" }
+      },
+      "required": ["id", "userId", "title", "message", "type", "timestamp", "read"]
+    }
+  },
+  "firestore": {
+    "users": {
+      "schema": "User",
+      "description": "Collection of system users."
+    },
+    "rooms": {
+      "schema": "GuestHouseRoom",
+      "description": "Collection of guest house rooms."
+    },
+    "beds": {
+      "schema": "GuestHouseBed",
+      "description": "Collection of guest house beds."
+    },
+    "parkingSlots": {
+      "schema": "ParkingSlot",
+      "description": "Collection of parking slots."
+    },
+    "gardenZones": {
+      "schema": "GardenZone",
+      "description": "Collection of garden zones."
+    },
+    "transactions": {
+      "schema": "Transaction",
+      "description": "Collection of financial transactions."
+    },
+    "messages": {
+      "schema": "Message",
+      "description": "Collection of chat messages."
+    },
+    "notifications": {
+      "schema": "Notification",
+      "description": "Collection of system notifications."
+    }
+  }
+}

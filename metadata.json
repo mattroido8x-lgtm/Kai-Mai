@@ -1,0 +1,8 @@
+{
+  "name": "OmniManager: Guest House, Parking & Garden",
+  "description": "A comprehensive management system for guest houses, parking lots, and gardens with role-based access control, real-time dashboards, and interactive layouts.",
+  "requestFramePermissions": [
+    "camera",
+    "notifications"
+  ]
+}

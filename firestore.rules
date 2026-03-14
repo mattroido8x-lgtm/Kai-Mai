@@ -1,0 +1,76 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Helper functions
+    function isAuthenticated() {
+      return request.auth != null;
+    }
+    
+    function getUserData() {
+      return get(/databases/$(database)/documents/users/$(request.auth.uid)).data;
+    }
+    
+    function isAdmin() {
+      return isAuthenticated() && (
+        getUserData().role == 'admin' || 
+        request.auth.token.email == 'mattroido8x@gmail.com'
+      );
+    }
+    
+    function isManager(role) {
+      return isAuthenticated() && getUserData().role == role;
+    }
+
+    // User rules
+    match /users/{userId} {
+      allow read: if isAuthenticated();
+      allow write: if isAdmin() || (isAuthenticated() && request.auth.uid == userId);
+    }
+
+    // Guest House rules
+    match /rooms/{roomId} {
+      allow read: if isAdmin() || isManager('guestHouseManager');
+      allow write: if isAdmin();
+    }
+    match /beds/{bedId} {
+      allow read: if isAdmin() || isManager('guestHouseManager');
+      allow write: if isAdmin() || isManager('guestHouseManager');
+    }
+
+    // Parking rules
+    match /parkingSlots/{slotId} {
+      allow read: if isAdmin() || isManager('parkingManager');
+      allow write: if isAdmin() || isManager('parkingManager');
+    }
+
+    // Garden rules
+    match /gardenZones/{zoneId} {
+      allow read: if isAdmin() || isManager('gardenManager');
+      allow write: if isAdmin() || isManager('gardenManager');
+    }
+
+    // Transaction rules
+    match /transactions/{transactionId} {
+      allow read: if isAdmin() || 
+                    (isManager('guestHouseManager') && resource.data.category == 'guestHouse') ||
+                    (isManager('parkingManager') && resource.data.category == 'parking') ||
+                    (isManager('gardenManager') && resource.data.category == 'garden');
+      allow write: if isAdmin() || 
+                     (isManager('guestHouseManager') && request.resource.data.category == 'guestHouse') ||
+                     (isManager('parkingManager') && request.resource.data.category == 'parking') ||
+                     (isManager('gardenManager') && request.resource.data.category == 'garden');
+    }
+
+    // Message rules
+    match /messages/{messageId} {
+      allow read: if isAuthenticated() && (request.auth.uid == resource.data.senderId || request.auth.uid == resource.data.receiverId);
+      allow create: if isAuthenticated() && request.auth.uid == request.resource.data.senderId;
+    }
+
+    // Notification rules
+    match /notifications/{notificationId} {
+      allow read: if isAuthenticated() && request.auth.uid == resource.data.userId;
+      allow write: if isAdmin() || (isAuthenticated() && request.auth.uid == resource.data.userId);
+    }
+  }
+}
